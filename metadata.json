@@ -1,0 +1,6 @@
+{
+  "name": "선생님께 편지 보내기",
+  "description": "선생님께 마음이 따뜻해지는 편지를 전송하고, 실시간으로 교실 전광판에 편지를 띄우는 웹 서비스입니다.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

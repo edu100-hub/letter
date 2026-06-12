@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>교실 전광판 🖥️</title>
+  <!-- Google Fonts: Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- QRCode.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Noto Sans KR', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #060918;
+      color: #ffffff;
+      overflow: hidden;
+      height: 100vh;
+    }
+    
+    /* Starfield Canvas Background styling */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Cards animations */
+    @keyframes cardIn {
+      from {
+        transform: scale(0.85) translateY(24px);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes cardFloat {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-8px);
+      }
+    }
+
+    .letter-card {
+      position: absolute;
+      width: 180px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      animation: cardIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      z-index: 10;
+    }
+
+    .card-float-wrapper {
+      animation: cardFloat 3.5s ease-in-out infinite;
+    }
+
+    /* Left list entry animation */
+    @keyframes fadeSlideIn {
+      from {
+        transform: translateY(8px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    .panel-item {
+      animation: fadeSlideIn 0.4s ease-out forwards;
+    }
+
+    /* Elegant custom scrollbar for left side panel */
+    .scrollbar-none::-webkit-scrollbar {
+      display: none;
+    }
+    .scrollbar-none {
+      -ms-overflow-style: none; /* IE and Edge */
+      scrollbar-width: none; /* Firefox */
+    }
+
+    /* Envelope Flying styling */
+    #envelope-container {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      display: none;
+      left: -120px;
+      top: 40%;
+      transform-origin: center;
+    }
+
+  </style>
+</head>
+<body class="relative flex h-screen select-none">
+  <!-- Starfield Canvas -->
+  <canvas id="starfield"></canvas>
+
+  <!-- Left Side Panel (너비 200px) -->
+  <aside class="w-[200px] h-full bg-white/[0.04] border-r border-white/[0.08] flex flex-col p-4 z-10 select-none">
+    <div class="flex items-center gap-1.5 border-b border-white/[0.08] pb-3 mb-4 shrink-0">
+      <span class="text-lg">💌</span>
+      <h2 class="text-sm font-bold tracking-tight text-white/95">오늘의 편지</h2>
+    </div>
+    <!-- Interactive Sidebar Entries List -->
+    <div id="side-list" class="flex-1 overflow-y-auto space-y-3 scrollbar-none">
+      <!-- Dynamically filled list -->
+      <p class="text-xs text-white/40 text-center py-8">아직 도착한<br>편지가 없어요 🌟</p>
+    </div>
+  </aside>
+
+  <!-- Main Active Floating Area -->
+  <main id="main-area" class="flex-1 h-full relative z-10 overflow-hidden">
+    <!-- QR Box (우측 상단 고정) -->
+    <div class="fixed right-4 top-4 bg-white p-2.5 rounded-2xl shadow-xl flex flex-col items-center gap-1.5 z-20 transition hover:scale-105 duration-300">
+      <div id="qrcode" class="p-1.5 bg-white"></div>
+      <span class="text-[10px] font-bold text-gray-800 tracking-tight">편지 쓰기 ✏️</span>
+    </div>
+
+    <!-- Letter Cards Container -->
+    <div id="cards-container" class="w-full h-full relative"></div>
+
+    <!-- Total letters Badge (우측 하단 고정) -->
+    <div id="total-badge" class="fixed right-4 bottom-5 bg-blue-600/20 border border-blue-500/30 px-3 py-1.5 rounded-full text-xs font-bold text-blue-350 tracking-wider z-20">
+      총 0개
+    </div>
+
+    <!-- Alarm / Notification Bar (하단 고정) -->
+    <div id="banner-alert" class="fixed bottom-5 left-[220px] right-[110px] h-12 bg-white/[0.05] border border-white/[0.08] backdrop-filter backdrop-blur-xl rounded-2xl flex items-center px-4 py-2.5 shadow-xl opacity-0 transition-opacity duration-400 pointer-events-none z-20">
+      <div class="flex items-center gap-2">
+        <span class="text-base shrink-0 animate-pulse">💌</span>
+        <p id="alert-text" class="text-xs font-medium text-white/95 tracking-tight"></p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Envelope SVG Flying Animation Container -->
+  <div id="envelope-container">
+    <svg id="envelope" width="80" height="60" viewBox="0 0 80 60" style="filter: drop-shadow(0 6px 12px rgba(0,0,0,0.6)); overflow: visible;">
+      <!-- Flying wing loops (Pinkish wings that flap on wing rotate transforms) -->
+      <ellipse id="wl" cx="20" cy="30" rx="16" ry="9" fill="#fda4af" style="transform-origin: 20px 30px;" />
+      <ellipse id="wr" cx="60" cy="30" rx="16" ry="9" fill="#fda4af" style="transform-origin: 60px 30px;" />
+      
+      <!-- Folded Envelope body -->
+      <rect x="15" y="12" width="50" height="36" rx="4" fill="#fb7185" />
+      <polygon points="15,12 40,30 65,12" fill="#f43f5e" />
+      <polygon points="15,48 40,30 65,48" fill="#e11d48" opacity="0.8" />
+    </svg>
+  </div>
+
+  <script type="module">
+    // Firebase connection setup
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, onValue, orderByChild, query } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    // Standard requested dummy config (user will change later)
+    const firebaseConfig = {
+      apiKey: "AIzaSyCqHuD1GKZPAhUHy-fhJFt7a4NTrEiZ0Pg",
+      authDomain: "letter02-c4869.firebaseapp.com",
+      databaseURL: "https://letter02-c4869-default-rtdb.firebaseio.com",
+      projectId: "letter02-c4869",
+      storageBucket: "letter02-c4869.firebasestorage.app",
+      messagingSenderId: "557199826248",
+      appId: "1:557199826248:web:ff02ede91ac4133773e77d",
+      measurementId: "G-PYKYD0QTFJ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // Dynamic Starfield Drawing on Canvas
+    const canvas = document.getElementById('starfield');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    let bigStars = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      // rebuild star layout bounds
+      stars = [];
+      bigStars = [];
+      seedStars();
+    });
+
+    function seedStars() {
+      for (let i = 0; i < 150; i++) {
+        stars.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          size: 0.3 + Math.random() * 1.6,
+          speed: 0.01 + Math.random() * 0.025,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+      for (let i = 0; i < 12; i++) {
+        bigStars.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          size: 2.2 + Math.random() * 1.5,
+          speed: 0.005 + Math.random() * 0.015,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    resizeCanvas();
+    seedStars();
+
+    function animateStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      // Draw 150 normal stars
+      stars.forEach(s => {
+        s.phase += s.speed;
+        const alpha = (Math.sin(s.phase) + 1) / 2;
+        ctx.fillStyle = `rgba(255, 255, 255, ${alpha * 0.75})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Draw 12 large glowing crossed-stars
+      bigStars.forEach(s => {
+        s.phase += s.speed;
+        const alpha = (Math.sin(s.phase) + 1) / 2 * 0.85;
+
+        // horizontal and vertical light crosshairs
+        ctx.strokeStyle = `rgba(255, 255, 255, ${alpha * 0.35})`;
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y - s.size * 2.8);
+        ctx.lineTo(s.x, s.y + s.size * 2.8);
+        ctx.moveTo(s.x - s.size * 2.8, s.y);
+        ctx.lineTo(s.x + s.size * 2.8, s.y);
+        ctx.stroke();
+
+        // draw star core point
+        ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      requestAnimationFrame(animateStars);
+    }
+    animateStars();
+
+    // Setup and render QR Code
+    function makeQR() {
+      // Points exactly to letter.html located in the same directory hosting index.html
+      const pageUrl = window.location.href.split('?')[0].replace('index.html', '') + 'letter.html';
+      const qrEl = document.getElementById('qrcode');
+      qrEl.innerHTML = '';
+      new QRCode(qrEl, {
+        text: pageUrl,
+        width: 120,
+        height: 120,
+        colorDark: "#060918",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+      });
+    }
+    makeQR();
+
+    // Envelope flight animation sequence (Takes ~2s total)
+    let flapReqId = null;
+    function flyEnvelope(onLand) {
+      const container = document.getElementById('envelope-container');
+      const wl = document.getElementById('wl');
+      const wr = document.getElementById('wr');
+
+      // 1. Setup starting state and clear leftover transitions
+      container.style.display = 'block';
+      container.style.opacity = '0';
+      container.style.left = '-120px';
+      container.style.top = '48%';
+      container.style.transform = 'rotate(0deg) scale(0.9)';
+      container.style.transition = 'none';
+
+      // Flapping logic loop
+      if (flapReqId) cancelAnimationFrame(flapReqId);
+      let angle = 0;
+      let dir = 1;
+      function flap() {
+        angle += dir * 6;
+        if (angle > 42) dir = -1;
+        if (angle < -10) dir = 1;
+        wl.setAttribute('transform', `rotate(${angle}, 20, 30)`);
+        wr.setAttribute('transform', `rotate(${-angle}, 60, 30)`);
+        flapReqId = requestAnimationFrame(flap);
+      }
+      flapReqId = requestAnimationFrame(flap);
+
+      // Step ③: At 80ms => Transition in and fly to left: 20%
+      setTimeout(() => {
+        container.style.transition = 'all 700ms cubic-bezier(.22,.61,.36,1)';
+        container.style.opacity = '1';
+        container.style.left = '20%';
+        container.style.top = '38%';
+        container.style.transform = 'rotate(4deg) scale(1.05)';
+      }, 80);
+
+      // Step ④: At 800ms => Swoop horizontally to left: 40%
+      setTimeout(() => {
+        container.style.transition = 'all 600ms ease-out';
+        container.style.left = '40%';
+        container.style.top = '44%';
+        container.style.transform = 'rotate(-2deg) scale(1)';
+      }, 800);
+
+      // Step ⑤: At 1400ms => Fade out at left: 48%
+      setTimeout(() => {
+        container.style.transition = 'all 500ms ease-in';
+        container.style.left = '48%';
+        container.style.opacity = '0';
+        container.style.transform = 'rotate(-2deg) scale(0.8)';
+      }, 1400);
+
+      // Step ⑥: At 1900ms => Shut down flapping loops and land the card
+      setTimeout(() => {
+        cancelAnimationFrame(flapReqId);
+        container.style.display = 'none';
+        if (onLand) onLand();
+      }, 1900);
+    }
+
+    // Alarm/Banner notifier
+    let alertTimer = null;
+    function showNotify(name) {
+      const banner = document.getElementById('banner-alert');
+      const text = document.getElementById('alert-text');
+      
+      text.textContent = `새 편지가 도착했어요! — [${name}]`;
+      
+      if (alertTimer) clearTimeout(alertTimer);
+
+      banner.style.opacity = '1';
+
+      alertTimer = setTimeout(() => {
+        banner.style.opacity = '0';
+      }, 2800);
+    }
+
+    // 5 Themes cycling index
+    const themes = [
+      { bg: 'rgba(30,50,120,0.65)', border: 'rgba(150,180,255,0.3)' },
+      { bg: 'rgba(50,20,100,0.65)', border: 'rgba(200,150,255,0.3)' },
+      { bg: 'rgba(10,40,90,0.65)', border: 'rgba(100,180,255,0.3)' },
+      { bg: 'rgba(60,20,80,0.65)', border: 'rgba(220,160,255,0.3)' },
+      { bg: 'rgba(20,50,80,0.65)', border: 'rgba(120,200,255,0.3)' }
+    ];
+
+    // Card drawing and random scattering
+    function addCard(item, themeIndex) {
+      const container = document.getElementById('cards-container');
+      
+      // Enforce max 15 cards
+      const activeCards = container.querySelectorAll('.letter-card');
+      if (activeCards.length >= 15) {
+        // Remove the absolute oldest card instantly
+        activeCards[0].remove();
+      }
+
+      const card = document.createElement('div');
+      card.className = 'letter-card shadow-2xl p-4 border rounded-[18px] text-white flex flex-col gap-2 pointer-events-auto';
+      
+      // Set Theme matching index % 5
+      const theme = themes[themeIndex % 5];
+      card.style.background = theme.bg;
+      card.style.borderColor = theme.border;
+
+      // Calculate organic clean coordinates within safe margins of the main viewing pane
+      const minX = 20; // safe padding from sidebar
+      const maxX = window.innerWidth - 200 - 200; // safe padding from sidebar (200px) and QR/Total widgets
+      const minY = 60; // top padding
+      const maxY = window.innerHeight - 200; // bottom alerts padding
+
+      const randomX = minX + Math.random() * Math.max(maxX - minX, 10);
+      const randomY = minY + Math.random() * Math.max(maxY - minY, 10);
+
+      card.style.left = `${randomX}px`;
+      card.style.top = `${randomY}px`;
+
+      // Assign organic floating phase delays
+      const floatWrap = document.createElement('div');
+      floatWrap.className = 'card-float-wrapper flex flex-col gap-1.5';
+      floatWrap.style.animationDelay = `${-Math.random() * 3.5}s`;
+
+      floatWrap.innerHTML = `
+        <div class="flex items-start justify-between">
+          <span class="text-sm font-bold tracking-tight text-white/95 truncate pr-2">${item.name || '익명'}</span>
+          <span class="text-lg shrink-0">${item.emoji || '✏️'}</span>
+        </div>
+        <p class="text-xs text-white/90 leading-relaxed font-normal whitespace-pre-wrap select-none overflow-y-auto max-h-[140px] scrollbar-none">${item.message}</p>
+      `;
+
+      card.appendChild(floatWrap);
+      container.appendChild(card);
+
+      // Cards live exactly for 10 seconds (10000ms) before fading out elegantly over 0.5 seconds
+      setTimeout(() => {
+        card.style.transition = 'opacity 500ms ease';
+        card.style.opacity = '0';
+        setTimeout(() => {
+          card.remove();
+        }, 500);
+      }, 10000);
+    }
+
+    // Refresh Left Side panel list
+    function updateSidePanel(items) {
+      const panel = document.getElementById('side-list');
+      
+      if (items.length === 0) {
+        panel.innerHTML = `<p class="text-xs text-white/40 text-center py-8">아직 도착한<br>편지가 없어요 🌟</p>`;
+        return;
+      }
+
+      // Display the latest 8 logs in reverse chronology (newest top)
+      const sliced = [...items].reverse().slice(0, 8);
+      panel.innerHTML = '';
+      sliced.forEach(item => {
+        const itemEl = document.createElement('div');
+        itemEl.className = 'panel-item bg-white/[0.03] border border-white/[0.05] hover:bg-white/[0.06] transition-all p-2.5 rounded-xl flex flex-col gap-1 select-none';
+        
+        itemEl.innerHTML = `
+          <div class="flex items-center justify-between gap-1 shrink-0">
+            <span class="text-xs font-bold text-white/85 truncate shrink min-w-0">${item.name || '익명'}</span>
+            <span class="text-sm shrink-0">${item.emoji || '✏️'}</span>
+          </div>
+          <p class="text-[11px] text-white/40 tracking-tight leading-normal overflow-hidden text-ellipsis line-clamp-2">${item.message}</p>
+        `;
+
+        panel.appendChild(itemEl);
+      });
+    }
+
+    // Firebase Listener bindings
+    const lettersRef = ref(db, 'letters');
+    
+    let prevKeys = new Set();
+    let isInitial = true;
+
+    onValue(lettersRef, (snapshot) => {
+      const data = snapshot.val() || {};
+      
+      // Filter visible entries and sort chronically oldest first
+      const entries = Object.entries(data)
+        .map(([key, val]) => ({ key, ...val }))
+        .filter(entry => entry.visible !== false)
+        .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+
+      // Update static counter
+      document.getElementById('total-badge').textContent = `총 ${entries.length}개`;
+
+      // Update side panel logs list
+      updateSidePanel(entries);
+
+      if (isInitial) {
+        // Initial setup showing latest 3 letters immediately on dashboard without flight
+        const top3 = entries.slice(-3);
+        top3.forEach((item, idx) => {
+          addCard(item, idx);
+        });
+
+        // Seed initial key sets
+        entries.forEach(item => prevKeys.add(item.key));
+        isInitial = false;
+      } else {
+        // Detect subsequent incoming letters
+        entries.forEach((item, idx) => {
+          if (!prevKeys.has(item.key)) {
+            prevKeys.add(item.key);
+            // Fly incoming envelope, land card, notify banner!
+            flyEnvelope(() => {
+              addCard(item, idx);
+            });
+            showNotify(item.name || '익명');
+          }
+        });
+      }
+    });
+
+  </script>
+</body>
+</html>

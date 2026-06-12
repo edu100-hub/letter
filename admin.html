@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>편지 관리자 📋</title>
+  <!-- Google Fonts: Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Noto Sans KR', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #060918;
+      color: #ffffff;
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+    }
+  </style>
+</head>
+<body class="p-4 md:p-6 flex flex-col items-center">
+
+  <!-- ==================== 1. LOGIN SCREEN ==================== -->
+  <div id="login-container" class="w-full max-w-[380px] my-auto py-12 flex flex-col gap-6">
+    <div class="glass-card p-6 md:p-8 flex flex-col gap-6 shadow-2xl">
+      <div class="text-center space-y-1.5">
+        <span class="text-4xl">🔐</span>
+        <h1 class="text-xl font-bold tracking-tight text-white mb-1">선생님 온보딩 로그인</h1>
+        <p class="text-xs text-white/50">관리자용 편지 관리를 위해 비밀번호를 입력해주세요.</p>
+      </div>
+
+      <div class="space-y-4">
+        <div class="space-y-1">
+          <input type="password" id="pw-input" placeholder="비밀번호를 입력하세요 (기본: 1234)" autocomplete="current-password"
+            class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition">
+          <p id="login-err" class="text-xs text-red-400 font-medium hidden mt-1.5">비밀번호가 틀렸어요 😅</p>
+        </div>
+
+        <button type="button" id="login-btn"
+          class="w-full h-10.5 flex items-center justify-center font-bold text-sm text-white rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 shadow-md shadow-blue-500/10 hover:shadow-blue-500/25 active:scale-[0.98] transition">
+          입장하기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. ADMIN PORTAL ==================== -->
+  <div id="admin-container" class="w-full max-w-[700px] flex flex-col gap-6 hidden">
+    <!-- Header metadata -->
+    <header class="glass-card p-5 md:p-6 flex flex-col gap-4 shadow-xl">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">📋</span>
+          <h1 class="text-xl font-bold text-white tracking-tight">편지 관리</h1>
+        </div>
+        
+        <!-- Stats Badges -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="bg-white/5 border border-white/10 px-3 py-1 rounded-lg flex items-center gap-1.5">
+            <span class="text-[10px] text-white/40 uppercase tracking-wider font-bold">전체</span>
+            <span id="stat-total" class="text-xs font-bold text-white">0</span>
+          </div>
+          <div class="bg-blue-500/10 border border-blue-500/20 px-3 py-1 rounded-lg flex items-center gap-1.5">
+            <span class="text-[10px] text-blue-400 uppercase tracking-wider font-bold">표시중</span>
+            <span id="stat-visible" class="text-xs font-bold text-blue-350">0</span>
+          </div>
+          <div class="bg-yellow-500/10 border border-yellow-500/20 px-3 py-1 rounded-lg flex items-center gap-1.5">
+            <span class="text-[10px] text-yellow-400 uppercase tracking-wider font-bold">숨김</span>
+            <span id="stat-hidden" class="text-xs font-bold text-yellow-350">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bulk action tools -->
+      <div class="border-t border-white/5 pt-4 flex flex-wrap gap-2">
+        <button type="button" id="btn-show-all"
+          class="px-3.5 h-9 flex items-center justify-center gap-1 bg-blue-600/10 border border-blue-500/30 text-xs font-semibold text-blue-300 rounded-lg hover:bg-blue-600/20 active:scale-95 transition">
+          <span>✅ 전체 표시</span>
+        </button>
+        <button type="button" id="btn-del-hidden"
+          class="px-3.5 h-9 flex items-center justify-center gap-1 bg-red-600/10 border border-red-500/30 text-xs font-semibold text-red-300 rounded-lg hover:bg-red-600/20 active:scale-95 transition">
+          <span>🗑 숨긴 편지 삭제</span>
+        </button>
+        <button type="button" id="btn-clear-all"
+          class="px-3.5 h-9 md:ml-auto flex items-center justify-center gap-1 bg-red-600/20 border border-red-500/40 text-xs font-semibold text-red-200 rounded-lg hover:bg-red-600/30 active:scale-95 transition">
+          <span>⚠️ 전체 삭제</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Letters management List -->
+    <section class="space-y-3.5">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-sm font-bold text-white/50 tracking-wider">편지 리스트</h2>
+        <!-- Real-time time sync indicator -->
+        <span class="text-[10px] text-white/30 truncate">실시간 자동 동기화 활성화됨</span>
+      </div>
+
+      <div id="letters-list" class="space-y-3">
+        <!-- Dynamically drawn items -->
+        <div class="glass-card p-8 text-center text-sm text-white/40">편지를 로딩하는 중입니다... 🌟</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Firebase connection scripts -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, onValue, update, remove, orderByChild, query } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    // Standard requested dummy config (user will change later)
+    const firebaseConfig = {
+      apiKey: "AIzaSyCqHuD1GKZPAhUHy-fhJFt7a4NTrEiZ0Pg",
+      authDomain: "letter02-c4869.firebaseapp.com",
+      databaseURL: "https://letter02-c4869-default-rtdb.firebaseio.com",
+      projectId: "letter02-c4869",
+      storageBucket: "letter02-c4869.firebasestorage.app",
+      messagingSenderId: "557199826248",
+      appId: "1:557199826248:web:ff02ede91ac4133773e77d",
+      measurementId: "G-PYKYD0QTFJ"
+    };
+
+    const ADMIN_PW = '1234';
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // Login logic
+    const pwInput = document.getElementById('pw-input');
+    const loginErr = document.getElementById('login-err');
+    const loginBtn = document.getElementById('login-btn');
+    const loginContainer = document.getElementById('login-container');
+    const adminContainer = document.getElementById('admin-container');
+
+    function tryLogin() {
+      if (pwInput.value === ADMIN_PW) {
+        loginContainer.classList.add('hidden');
+        adminContainer.classList.remove('hidden');
+        document.body.classList.remove('justify-center');
+        loadLetters();
+      } else {
+        loginErr.classList.remove('hidden');
+        pwInput.value = '';
+        pwInput.focus();
+      }
+    }
+
+    loginBtn.addEventListener('click', tryLogin);
+    pwInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') tryLogin();
+    });
+
+    // Clean human times helper
+    function timeAgo(timestamp) {
+      if (!timestamp) return '방금 전';
+      const diffMs = Date.now() - timestamp;
+      const diffSec = Math.floor(diffMs / 1000);
+      if (diffSec < 60) return '방금 전';
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin}분 전`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr}시간 전`;
+      const diffDay = Math.floor(diffHr / 24);
+      return `${diffDay}일 전`;
+    }
+
+    let rawLetters = [];
+
+    // Realtime Database listeners
+    function loadLetters() {
+      const lettersRef = ref(db, 'letters');
+      // Sort newest at the top
+      const lettersQuery = query(lettersRef, orderByChild('timestamp'));
+      
+      onValue(lettersQuery, (snapshot) => {
+        const data = snapshot.val() || {};
+        
+        // Assemble sorted items newest-first
+        rawLetters = Object.entries(data)
+          .map(([key, val]) => ({ key, ...val }))
+          .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+        // Compute metrics
+        const total = rawLetters.length;
+        const visible = rawLetters.filter(l => l.visible !== false).length;
+        const hidden = total - visible;
+
+        // Render metrics to badge counters
+        document.getElementById('stat-total').textContent = total;
+        document.getElementById('stat-visible').textContent = visible;
+        document.getElementById('stat-hidden').textContent = hidden;
+
+        renderLetters();
+      });
+    }
+
+    // Render operations
+    function renderLetters() {
+      const parent = document.getElementById('letters-list');
+      if (rawLetters.length === 0) {
+        parent.innerHTML = `
+          <div class="glass-card p-12 text-center text-sm text-white/30">
+            아직 도착한 편지가 없습니다! ✉️
+          </div>
+        `;
+        return;
+      }
+
+      parent.innerHTML = '';
+      rawLetters.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'glass-card p-4 flex flex-col md:flex-row md:items-start justify-between gap-4 transition-all duration-300';
+        
+        // Handle hidden styles dimmer
+        const isHidden = item.visible === false;
+        if (isHidden) {
+          card.classList.add('opacity-[0.45]');
+        }
+
+        card.innerHTML = `
+          <div class="flex items-start gap-3.5 flex-1 min-w-0">
+            <span class="text-3xl shrink-0 p-1.5 bg-white/5 rounded-xl border border-white/5">${item.emoji || '✏️'}</span>
+            <div class="flex-1 min-w-0 space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-bold text-white/95 truncate select-none">${item.name || '익명'}</span>
+                <span class="text-[10px] text-white/35 font-mono select-none">${timeAgo(item.timestamp)}</span>
+                ${isHidden ? '<span class="px-1.5 py-0.5 bg-blue-500/20 border border-blue-500/30 text-[9px] text-blue-350 font-bold rounded-md select-none">숨김</span>' : ''}
+              </div>
+              <p class="text-xs text-white/80 leading-relaxed font-normal whitespace-pre-wrap select-text pr-2">${item.message}</p>
+            </div>
+          </div>
+          
+          <div class="flex items-center gap-2 shrink-0 md:self-center">
+            <button type="button" class="btn-toggle px-3 h-8 flex items-center justify-center text-[10.5px] font-bold rounded-lg border active:scale-95 transition-all text-blue-300 bg-blue-600/10 border-blue-500/30 hover:bg-blue-600/20" data-key="${item.key}" data-visible="${!isHidden}">
+              ${isHidden ? '표시' : '숨김'}
+            </button>
+            <button type="button" class="btn-delete px-3 h-8 flex items-center justify-center text-[10.5px] font-bold rounded-lg border active:scale-95 transition-all text-red-300 bg-red-600/10 border-red-500/30 hover:bg-red-600/20" data-key="${item.key}">
+              삭제
+            </button>
+          </div>
+        `;
+
+        // Bind interactive event loops inline
+        card.querySelector('.btn-toggle').addEventListener('click', async (e) => {
+          const key = e.currentTarget.getAttribute('data-key');
+          const nextState = e.currentTarget.getAttribute('data-visible') === 'true'; // string to boolean
+          await update(ref(db, `letters/${key}`), { visible: nextState });
+        });
+
+        card.querySelector('.btn-delete').addEventListener('click', async (e) => {
+          if (confirm("이 편지를 삭제할까요?")) {
+            const key = e.currentTarget.getAttribute('data-key');
+            await remove(ref(db, `letters/${key}`));
+          }
+        });
+
+        parent.appendChild(card);
+      });
+    }
+
+    // Bulk action triggers
+    document.getElementById('btn-show-all').addEventListener('click', async () => {
+      const listToUpdate = rawLetters.filter(l => l.visible === false);
+      if (listToUpdate.length === 0) {
+        alert("이미 모든 장치가 표시 중입니다!");
+        return;
+      }
+      
+      const updates = {};
+      listToUpdate.forEach(l => {
+        updates[`letters/${l.key}/visible`] = true;
+      });
+      
+      await update(ref(db), updates);
+    });
+
+    document.getElementById('btn-del-hidden').addEventListener('click', async () => {
+      const listToDel = rawLetters.filter(l => l.visible === false);
+      if (listToDel.length === 0) {
+        alert("숨김 상태인 편지가 없습니다!");
+        return;
+      }
+
+      if (confirm(`숨김 상태인 ${listToDel.length}개의 편지를 모두 영구 삭제합니까?`)) {
+        for (const item of listToDel) {
+          await remove(ref(db, `letters/${item.key}`));
+        }
+      }
+    });
+
+    document.getElementById('btn-clear-all').addEventListener('click', async () => {
+      if (confirm("정말 모든 편지를 삭제할까요? 되돌릴 수 없어요!")) {
+        await remove(ref(db, 'letters'));
+      }
+    });
+
+    // Live refresh elapsed times every 15 seconds safely
+    setInterval(() => {
+      if (rawLetters.length > 0) {
+        renderLetters();
+      }
+    }, 15000);
+
+  </script>
+</body>
+</html>

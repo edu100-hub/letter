@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>선생님께 편지 보내기 ✉️</title>
+  <!-- Google Fonts: Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Noto Sans KR', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #060918;
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+    /* Twinkling Stars Background */
+    #stars-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .star {
+      position: absolute;
+      background-color: #ffffff;
+      border-radius: 50%;
+      opacity: 0;
+      animation: twinkle linear infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0; }
+      50% { opacity: 1; }
+    }
+    /* Backdrop filter support fallback */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    /* Pop animation for success */
+    .pop-anim {
+      animation: popEffect 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes popEffect {
+      0% { transform: scale(0); opacity: 0; }
+      70% { transform: scale(1.15); opacity: 0.9; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 relative">
+  <!-- Stars Background -->
+  <div id="stars-container"></div>
+
+  <!-- Central Glass Card -->
+  <div class="w-full max-w-[400px] glass-card rounded-[24px] p-6 md:p-8 z-10 shadow-2xl relative">
+    
+    <!-- WRITE VIEW -->
+    <div id="write-view" class="space-y-6">
+      <!-- Header -->
+      <div class="text-center space-y-1">
+        <div class="text-4xl mb-2 animate-bounce">✉️</div>
+        <h1 class="text-2xl font-bold tracking-tight text-white">선생님께 편지 보내기</h1>
+        <p class="text-xs text-slate-350 opacity-80">선생님께 마음을 담아 따뜻한 한마디를 전송해 보아요.</p>
+      </div>
+
+      <!-- Form -->
+      <form id="letter-form" class="space-y-4">
+        <!-- Name Box -->
+        <div class="space-y-1">
+          <label for="student-name" class="block text-xs font-medium text-slate-300">이름 (선택)</label>
+          <input type="text" id="student-name" maxlength="15" placeholder="이름을 입력하세요 (비워두면 익명)"
+            class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition decoration-none">
+        </div>
+
+        <!-- Message Box -->
+        <div class="space-y-1">
+          <label for="letter-msg" class="block text-xs font-medium text-slate-300">편지 내용 (필수)</label>
+          <textarea id="letter-msg" required placeholder="선생님께 전하고 싶은 감사의 생각, 하고 싶었던 이야기를 여기에 적어주세요. 따뜻한 마음은 전광판에 실시간으로 배달됩니다 🌟"
+            class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 min-h-[120px] focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition resize-none"></textarea>
+        </div>
+
+        <!-- Emoji Selection Grid -->
+        <div class="space-y-1.5">
+          <label class="block text-xs font-medium text-slate-300">이모지 선택</label>
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" data-emoji="✏️" class="emoji-btn h-12 flex items-center justify-center text-xl bg-white/5 border border-white/5 rounded-xl hover:bg-white/10 active:scale-95 transition">✏️</button>
+            <button type="button" data-emoji="📚" class="emoji-btn h-12 flex items-center justify-center text-xl bg-white/5 border border-white/5 rounded-xl hover:bg-white/10 active:scale-95 transition">📚</button>
+            <button type="button" data-emoji="🌟" class="emoji-btn h-12 flex items-center justify-center text-xl bg-white/5 border border-white/5 rounded-xl hover:bg-white/10 active:scale-95 transition">🌟</button>
+            <button type="button" data-emoji="❤️" class="emoji-btn h-12 flex items-center justify-center text-xl bg-white/5 border border-white/5 rounded-xl hover:bg-white/10 active:scale-95 transition">❤️</button>
+            <button type="button" data-emoji="😊" class="emoji-btn h-12 flex items-center justify-center text-xl bg-white/5 border border-white/5 rounded-xl hover:bg-white/10 active:scale-95 transition">😊</button>
+            <button type="button" data-emoji="🎓" class="emoji-btn h-12 flex items-center justify-center text-xl bg-white/5 border border-white/5 rounded-xl hover:bg-white/10 active:scale-95 transition">🎓</button>
+            <button type="button" data-emoji="🌈" class="emoji-btn h-12 flex items-center justify-center text-xl bg-white/5 border border-white/5 rounded-xl hover:bg-white/10 active:scale-95 transition">🌈</button>
+            <button type="button" data-emoji="🙏" class="emoji-btn h-12 flex items-center justify-center text-xl bg-white/5 border border-white/5 rounded-xl hover:bg-white/10 active:scale-95 transition">🙏</button>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="pt-2">
+          <button type="submit" id="submit-btn" disabled
+            class="w-full h-11 flex items-center justify-center gap-2 font-medium text-sm text-white rounded-xl bg-gradient-to-r from-[#3a5fd6] to-[#6a8ff5] shadow-lg shadow-blue-500/10 hover:shadow-blue-500/25 active:scale-[0.98] transition hover:-translate-y-[1px] disabled:opacity-45 disabled:pointer-events-none">
+            <span>💌 선생님께 보내기</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- SUCCESS VIEW (initially hidden) -->
+    <div id="success-view" class="hidden text-center py-6 space-y-6">
+      <div id="success-emoji-container" class="opacity-0">
+        <div class="text-6xl inline-block">🌟</div>
+      </div>
+      <div class="space-y-2">
+        <h2 class="text-2xl font-bold tracking-tight text-white">편지가 전달됐어요!</h2>
+        <p class="text-sm text-slate-300 px-4">선생님께 따뜻한 울림을 선물해 드렸어요.<br>예쁜 마음을 전해주어서 정말 마법 같은 고마워요!</p>
+      </div>
+      <div class="pt-4">
+        <button type="button" id="retry-btn"
+          class="w-full h-11 flex items-center justify-center font-medium text-sm text-white rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 transition active:scale-95">
+          또 다른 편지 쓰기
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Firebase configuration and runtime logic -->
+  <script type="module">
+    // Firebase connection
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    // Standard requested dummy config (user will change later)
+    const firebaseConfig = {
+      apiKey: "AIzaSyCqHuD1GKZPAhUHy-fhJFt7a4NTrEiZ0Pg",
+      authDomain: "letter02-c4869.firebaseapp.com",
+      databaseURL: "https://letter02-c4869-default-rtdb.firebaseio.com",
+      projectId: "letter02-c4869",
+      storageBucket: "letter02-c4869.firebasestorage.app",
+      messagingSenderId: "557199826248",
+      appId: "1:557199826248:web:ff02ede91ac4133773e77d",
+      measurementId: "G-PYKYD0QTFJ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // Dynamic star placement
+    const starCount = 80;
+    const container = document.getElementById('stars-container');
+    for (let i = 0; i < starCount; i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      star.style.width = star.style.height = `${1 + Math.random() * 2}px`;
+      star.style.left = `${Math.random() * 100}%`;
+      star.style.top = `${Math.random() * 100}%`;
+      star.style.animationDuration = `${1.5 + Math.random() * 3}s`;
+      star.style.animationDelay = `${Math.random() * 3}s`;
+      container.appendChild(star);
+    }
+
+    // Emoji Selection logic
+    let selectedEmoji = '✏️';
+    const emojiBtns = document.querySelectorAll('.emoji-btn');
+    
+    function resetEmojiHighlights() {
+      emojiBtns.forEach(btn => {
+        btn.classList.remove('border-blue-500', 'bg-blue-600/20', 'text-white', 'ring-1', 'ring-blue-500/50');
+        btn.classList.add('border-white/5', 'bg-white/5');
+      });
+    }
+
+    emojiBtns.forEach(btn => {
+      // Default highlight for ✏️
+      if (btn.getAttribute('data-emoji') === '✏️') {
+        btn.classList.remove('border-white/5', 'bg-white/5');
+        btn.classList.add('border-blue-500', 'bg-blue-600/20', 'ring-1', 'ring-blue-500/50');
+      }
+
+      btn.addEventListener('click', () => {
+        selectedEmoji = btn.getAttribute('data-emoji');
+        resetEmojiHighlights();
+        btn.classList.remove('border-white/5', 'bg-white/5');
+        btn.classList.add('border-blue-500', 'bg-blue-600/20', 'ring-1', 'ring-blue-500/50');
+      });
+    });
+
+    // Form validation and disable submit check
+    const textarea = document.getElementById('letter-msg');
+    const submitBtn = document.getElementById('submit-btn');
+
+    textarea.addEventListener('input', () => {
+      const val = textarea.value.trim();
+      submitBtn.disabled = val.length === 0;
+    });
+
+    // Submit Action
+    const form = document.getElementById('letter-form');
+    const studentNameInput = document.getElementById('student-name');
+    const writeView = document.getElementById('write-view');
+    const successView = document.getElementById('success-view');
+    const successEmojiContainer = document.getElementById('success-emoji-container');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const message = textarea.value.trim();
+      if (!message) return;
+
+      const name = studentNameInput.value.trim() || "익명";
+      
+      // Update Button State to loading
+      submitBtn.disabled = true;
+      const initialBtnHTML = submitBtn.innerHTML;
+      submitBtn.innerHTML = `<span>보내는 중...</span>`;
+
+      try {
+        const lettersRef = ref(db, 'letters');
+        await push(lettersRef, {
+          name: name,
+          message: message,
+          emoji: selectedEmoji,
+          timestamp: serverTimestamp(),
+          visible: true
+        });
+
+        // Hide write view, show success view
+        writeView.classList.add('hidden');
+        successView.classList.remove('hidden');
+        
+        // Success animation pop
+        successEmojiContainer.classList.add('pop-anim');
+        successEmojiContainer.classList.remove('opacity-0');
+
+      } catch (err) {
+        console.error(err);
+        alert("전송 실패했어요. 다시 시도해주세요.");
+        // Restore button state
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = initialBtnHTML;
+      }
+    });
+
+    // Retry Button
+    const retryBtn = document.getElementById('retry-btn');
+    retryBtn.addEventListener('click', () => {
+      // Clear forms
+      textarea.value = '';
+      studentNameInput.value = '';
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<span>💌 선생님께 보내기</span>`;
+      
+      // Reset Emoji Choice
+      selectedEmoji = '✏️';
+      resetEmojiHighlights();
+      emojiBtns.forEach(btn => {
+        if (btn.getAttribute('data-emoji') === '✏️') {
+          btn.classList.remove('border-white/5', 'bg-white/5');
+          btn.classList.add('border-blue-500', 'bg-blue-600/20', 'ring-1', 'ring-blue-500/50');
+        }
+      });
+
+      // Hide success view, show form
+      successEmojiContainer.classList.remove('pop-anim');
+      successEmojiContainer.classList.add('opacity-0');
+      successView.classList.add('hidden');
+      writeView.classList.remove('hidden');
+    });
+
+  </script>
+</body>
+</html>
